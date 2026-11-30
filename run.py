@@ -156,15 +156,21 @@ def main():
     # Handle snapshot action
     if args.snapshot:
         print("[*] Recording Live Audience Snapshot...")
-        # Ensure prior milestones are seeded if table is new
+        json_file = Path(config.sqlite_db_path).parent / "audience_snapshots.json"
+        # Restore existing historical snapshots from JSON before seeding/appending (critical for ephemeral CI runners)
+        restored = db.sync_snapshots_from_json(json_file)
+        if restored:
+            print(f"    -> Restored {restored} existing snapshot(s) from {json_file}")
+
+        # Ensure prior milestones are seeded if table is still empty/minimal
         configured_history = config.raw.get("audience_history", [])
         if configured_history:
             db.seed_audience_snapshots_if_empty(configured_history)
 
         yt_subs = yt_client.get_live_subscriber_count()
-        ig_followers = ig_client.get_live_follower_count()
         ig_stats = ig_client.fetch_public_profile_stats(config.my_instagram_handle)
-        ig_posts = ig_stats.get("posts", 136)
+        ig_followers = ig_stats.get("followers", getattr(config, "my_instagram_followers", 282))
+        ig_posts = ig_stats.get("posts", getattr(config, "my_instagram_posts_count", 136))
         my_ch = db.get_my_channel()
         yt_views = my_ch.get("view_count", 0) if my_ch else 0
         from datetime import datetime, timezone
@@ -181,8 +187,7 @@ def main():
         )
 
         # Export and backup to data/audience_snapshots.json
-        all_snaps = db.get_audience_snapshots()
-        json_file = Path(config.sqlite_db_path).parent / "audience_snapshots.json"
+        all_snaps = db.get_audience_snapshots(limit=520)
         with open(json_file, "w") as f:
             import json
             json.dump(all_snaps, f, indent=2)

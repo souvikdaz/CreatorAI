@@ -46,7 +46,11 @@ class YouTubeClient:
         return None
 
     def get_live_subscriber_count(self) -> int:
-        """Fetches live subscriber count via public scraping, database cache, or config fallback."""
+        """Fetches live subscriber count via YouTube Data API v3 (if configured), public scraping, or config fallback."""
+        if not self.use_mock:
+            my_ch = self.db.get_my_channel()
+            if my_ch and my_ch.get("subscriber_count"):
+                return int(my_ch["subscriber_count"])
         scraped = self._fetch_public_subscriber_count(self.config.my_channel_handle)
         if scraped:
             return scraped

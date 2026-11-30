@@ -26,10 +26,51 @@ class InstagramClient:
     def is_live_configured(self) -> bool:
         return bool(self.access_token and self.account_id and not self.use_mock)
 
+    @staticmethod
+    def _parse_compact_count(raw_val: str) -> int:
+        val = str(raw_val).strip().replace(",", "")
+        upper = val.upper()
+        if "K" in upper:
+            return int(float(upper.replace("K", "")) * 1000)
+        if "M" in upper:
+            return int(float(upper.replace("M", "")) * 1000000)
+        return int(float(val))
+
+    def _fetch_graph_api_profile_stats(self) -> dict:
+        """Fetches live follower and media counts from Instagram Graph API."""
+        if not self.is_live_configured():
+            return None
+        try:
+            url = (
+                f"https://graph.facebook.com/v19.0/{self.account_id}"
+                f"?fields=followers_count,media_count&access_token={urllib.parse.quote(self.access_token)}"
+            )
+            req = urllib.request.Request(url, headers={"User-Agent": "YouTubeInstagramAgent/1.0"})
+            with urllib.request.urlopen(req, timeout=10) as response:
+                data = json.loads(response.read().decode("utf-8"))
+            if "followers_count" in data:
+                default_posts = getattr(self.config, "my_instagram_posts_count", 136)
+                return {
+                    "followers": int(data["followers_count"]),
+                    "posts": int(data.get("media_count", default_posts)),
+                    "source": "graph_api",
+                }
+        except Exception as e:
+            print(f"[InstagramClient] Graph API profile stats note: {e}")
+        return None
+
     def fetch_public_profile_stats(self, handle: str) -> dict:
-        """Fetches public follower and post counts from Instagram profile page."""
+        """Fetches follower and post counts via Graph API (when configured) or public profile scraping."""
         import re
         clean_handle = handle.lstrip("@")
+        my_handle = self.config.my_instagram_handle.lstrip("@")
+        if clean_handle.lower() == my_handle.lower():
+            live_stats = self._fetch_graph_api_profile_stats()
+            if live_stats:
+                return live_stats
+
+        default_followers = getattr(self.config, "my_instagram_followers", 282)
+        default_posts = getattr(self.config, "my_instagram_posts_count", 136)
         url = f"https://www.instagram.com/{clean_handle}/"
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"})
         try:
@@ -40,25 +81,23 @@ class InstagramClient:
                     desc = m[0]
                     f_m = re.search(r'([\d\.,KkMm]+)\s+Followers', desc)
                     p_m = re.search(r'([\d\.,KkMm]+)\s+Posts', desc)
-                    subs = 282
                     if f_m:
-                        val = f_m.group(1).replace(",", "")
-                        if "K" in val.upper():
-                            subs = int(float(val.upper().replace("K", "")) * 1000)
-                        elif "M" in val.upper():
-                            subs = int(float(val.upper().replace("M", "")) * 1000000)
-                        else:
-                            subs = int(val)
-                    posts = int(p_m.group(1).replace(",", "")) if p_m else 136
-                    return {"followers": subs, "posts": posts}
+                        subs = self._parse_compact_count(f_m.group(1))
+                        posts = self._parse_compact_count(p_m.group(1)) if p_m else default_posts
+                        return {"followers": subs, "posts": posts, "source": "public_scrape"}
+                edge_m = re.search(r'"edge_followed_by"\s*:\s*\{\s*"count"\s*:\s*(\d+)', html)
+                if edge_m:
+                    media_m = re.search(r'"edge_owner_to_timeline_media"\s*:\s*\{\s*"count"\s*:\s*(\d+)', html)
+                    posts = int(media_m.group(1)) if media_m else default_posts
+                    return {"followers": int(edge_m.group(1)), "posts": posts, "source": "public_scrape"}
         except Exception:
             pass
-        return {"followers": 282, "posts": 136}
+        return {"followers": default_followers, "posts": default_posts, "source": "config_fallback"}
 
     def get_live_follower_count(self) -> int:
-        """Fetches live follower count via public scraping or config fallback."""
+        """Fetches live follower count via Graph API, public scraping, or config fallback."""
         stats = self.fetch_public_profile_stats(self.config.my_instagram_handle)
-        if stats and stats.get("followers"):
+        if stats and stats.get("followers") is not None:
             return stats["followers"]
         return getattr(self.config, "my_instagram_followers", 282)
 

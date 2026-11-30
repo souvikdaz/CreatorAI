@@ -113,7 +113,9 @@ def get_services(cache_version: str = "v3.0.0"):
 
     # Restore recorded snapshots from data/audience_snapshots.json if SQLite is fresh (e.g. Streamlit Cloud)
     snap_json = Path(config.sqlite_db_path).parent / "audience_snapshots.json"
-    if snap_json.exists():
+    if hasattr(db, "sync_snapshots_from_json"):
+        db.sync_snapshots_from_json(snap_json)
+    elif snap_json.exists():
         try:
             with open(snap_json, "r") as f_snap:
                 saved = json.load(f_snap)

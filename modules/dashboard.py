@@ -30,14 +30,16 @@ class DashboardModule(BaseModule):
         if getattr(self.db, "db_path", "") != ":memory:":
             from pathlib import Path
             snap_json = Path(self.config.sqlite_db_path).parent / "audience_snapshots.json"
-            if snap_json.exists():
+            if hasattr(self.db, "sync_snapshots_from_json"):
+                self.db.sync_snapshots_from_json(snap_json)
+            elif snap_json.exists():
                 try:
                     with open(snap_json, "r") as f_snap:
                         json_snaps = json.load(f_snap)
                     if json_snaps and hasattr(self.db, "record_audience_snapshot"):
-                        existing_count = len(self.db.get_audience_snapshots()) if hasattr(self.db, "get_audience_snapshots") else 0
-                        if existing_count < len(json_snaps):
-                            for s in json_snaps:
+                        existing_dates = {r["date"] for r in self.db.get_audience_snapshots()} if hasattr(self.db, "get_audience_snapshots") else set()
+                        for s in json_snaps:
+                            if s.get("date") and s["date"] not in existing_dates:
                                 self.db.record_audience_snapshot(
                                     date_str=s["date"],
                                     yt_subs=s["youtube_subscribers"],

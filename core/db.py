@@ -480,10 +480,11 @@ class Database:
         yt_views: int = 0,
         ig_posts: int = 0,
         notes: str = "",
-        source: str = "auto"
+        source: str = "auto",
+        recorded_at: str = None
     ) -> dict:
         """Records or updates a historical audience snapshot for a given calendar date."""
-        now_str = datetime.now(timezone.utc).isoformat()
+        now_str = recorded_at or datetime.now(timezone.utc).isoformat()
         total = int(yt_subs) + int(ig_followers)
 
         def _do_insert():
@@ -583,6 +584,40 @@ class Database:
                     notes="Seeded baseline milestone",
                     source="seed"
                 )
+                inserted += 1
+            return inserted
+        except Exception:
+            return 0
+
+    def sync_snapshots_from_json(self, json_path) -> int:
+        """Restores missing audience snapshots from a JSON backup file into SQLite."""
+        path = Path(json_path)
+        if not path.exists():
+            return 0
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                saved = json.load(f)
+            if not isinstance(saved, list) or not saved:
+                return 0
+
+            existing_dates = {r["date"] for r in self.get_audience_snapshots(limit=1000) if "date" in r}
+            inserted = 0
+            for s in saved:
+                if not isinstance(s, dict) or not s.get("date"):
+                    continue
+                if s["date"] in existing_dates:
+                    continue
+                self.record_audience_snapshot(
+                    date_str=s["date"],
+                    yt_subs=int(s.get("youtube_subscribers", 0)),
+                    ig_followers=int(s.get("instagram_followers", 0)),
+                    yt_views=int(s.get("youtube_views", 0)),
+                    ig_posts=int(s.get("instagram_posts", 0)),
+                    notes=s.get("notes", "Restored from JSON backup"),
+                    source=s.get("source", "json_sync"),
+                    recorded_at=s.get("recorded_at")
+                )
+                existing_dates.add(s["date"])
                 inserted += 1
             return inserted
         except Exception:
