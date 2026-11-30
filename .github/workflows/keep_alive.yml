@@ -1,6 +1,5 @@
-name: Keep Streamlit App Awake                                                                                               
-                                                                                                                                 
-    on:                                                                                                                          
+name: Keep Streamlit App Awake
+on:                                                                                                                          
       schedule:                                                                                                                  
         # Runs every 8 hours (at :11 past the hour to avoid :00/:30 queue spikes)                                                
         - cron: '11 */8 * * *'                                                                                                   
@@ -25,4 +24,4 @@ name: Keep Streamlit App Awake
                                                                                                                                  
           - name: Ping & Wake Streamlit App                                                                                      
             run: |                                                                                                               
-              python scripts/keep_alive.py --url https://souviksaysai.streamlit.app/
+              python scripts/keep_alive.py --url https://souviksaysai.streamlit.app/                                             
