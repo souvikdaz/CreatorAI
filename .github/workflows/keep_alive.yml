@@ -4,24 +4,17 @@ on:
         # Runs every 8 hours (at :11 past the hour to avoid :00/:30 queue spikes)                                                
         - cron: '11 */8 * * *'                                                                                                   
       workflow_dispatch:                                                                                                         
-                                                                                                                                 
     jobs:                                                                                                                        
       keep-alive:                                                                                                                
         runs-on: ubuntu-latest                                                                                                   
         steps:                                                                                                                   
           - name: Checkout Repository                                                                                            
             uses: actions/checkout@v4                                                                                            
-                                                                                                                                 
           - name: Set up Python                                                                                                  
             uses: actions/setup-python@v5                                                                                        
             with:                                                                                                                
-              python-version: '3.10'                                                                                             
-                                                                                                                                 
+              python-version: '3.10'                                                                                                                                                                                                                             
           - name: Install Playwright & Chromium                                                                                  
             run: |                                                                                                               
               pip install playwright                                                                                             
-              playwright install chromium --with-deps                                                                            
-                                                                                                                                 
-          - name: Ping & Wake Streamlit App                                                                                      
-            run: |                                                                                                               
-              python scripts/keep_alive.py --url https://souviksaysai.streamlit.app/                                             
+              playwright install chromium --with-deps                                                                                                                                                                                                                       - name: Ping & Wake Streamlit App                                                                                                  run: |                                                                                                                             python scripts/keep_alive.py --url https://souviksaysai.streamlit.app/                                             
