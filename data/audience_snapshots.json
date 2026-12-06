@@ -1,6 +1,6 @@
 [
   {
-    "id": 4,
+    "id": 1,
     "recorded_at": "2026-11-06T19:18:47.731092+00:00",
     "date": "2026-08-14",
     "youtube_subscribers": 740,
@@ -12,7 +12,7 @@
     "source": "seed"
   },
   {
-    "id": 5,
+    "id": 2,
     "recorded_at": "2026-11-06T19:18:47.731912+00:00",
     "date": "2026-09-04",
     "youtube_subscribers": 770,
@@ -24,7 +24,7 @@
     "source": "seed"
   },
   {
-    "id": 6,
+    "id": 3,
     "recorded_at": "2026-11-06T19:18:47.732792+00:00",
     "date": "2026-09-25",
     "youtube_subscribers": 800,
@@ -36,7 +36,7 @@
     "source": "seed"
   },
   {
-    "id": 7,
+    "id": 4,
     "recorded_at": "2026-11-06T19:18:47.733646+00:00",
     "date": "2026-10-09",
     "youtube_subscribers": 833,
@@ -48,7 +48,7 @@
     "source": "seed"
   },
   {
-    "id": 8,
+    "id": 5,
     "recorded_at": "2026-11-06T19:18:47.734557+00:00",
     "date": "2026-10-16",
     "youtube_subscribers": 854,
@@ -60,7 +60,7 @@
     "source": "seed"
   },
   {
-    "id": 9,
+    "id": 6,
     "recorded_at": "2026-11-06T19:18:47.735417+00:00",
     "date": "2026-10-23",
     "youtube_subscribers": 878,
@@ -72,7 +72,7 @@
     "source": "seed"
   },
   {
-    "id": 1,
+    "id": 7,
     "recorded_at": "2026-11-06T19:18:49.234848+00:00",
     "date": "2026-11-06",
     "youtube_subscribers": 887,
@@ -84,7 +84,7 @@
     "source": "weekly_snapshot"
   },
   {
-    "id": 32,
+    "id": 8,
     "recorded_at": "2026-11-15T19:55:23.885382+00:00",
     "date": "2026-11-15",
     "youtube_subscribers": 887,
@@ -96,7 +96,7 @@
     "source": "weekly_snapshot"
   },
   {
-    "id": 25,
+    "id": 9,
     "recorded_at": "2026-11-22T20:48:30.166856+00:00",
     "date": "2026-11-22",
     "youtube_subscribers": 887,
@@ -108,9 +108,21 @@
     "source": "weekly_snapshot"
   },
   {
-    "id": 18,
+    "id": 10,
     "recorded_at": "2026-11-29T21:54:02.971871+00:00",
     "date": "2026-11-29",
+    "youtube_subscribers": 888,
+    "instagram_followers": 282,
+    "total_audience": 1170,
+    "youtube_views": 82400,
+    "instagram_posts": 136,
+    "notes": "Weekly audience snapshot",
+    "source": "weekly_snapshot"
+  },
+  {
+    "id": 11,
+    "recorded_at": "2026-12-06T22:00:58.241966+00:00",
+    "date": "2026-12-06",
     "youtube_subscribers": 888,
     "instagram_followers": 282,
     "total_audience": 1170,
