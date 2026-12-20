@@ -142,5 +142,17 @@
     "instagram_posts": 136,
     "notes": "Weekly audience snapshot",
     "source": "weekly_snapshot"
+  },
+  {
+    "id": 13,
+    "recorded_at": "2026-12-20T18:44:22.478597+00:00",
+    "date": "2026-12-20",
+    "youtube_subscribers": 888,
+    "instagram_followers": 282,
+    "total_audience": 1170,
+    "youtube_views": 82400,
+    "instagram_posts": 136,
+    "notes": "Weekly audience snapshot",
+    "source": "weekly_snapshot"
   }
 ]
